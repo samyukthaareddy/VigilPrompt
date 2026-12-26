@@ -64,8 +64,14 @@ RULES: tuple[Rule, ...] = (
     ),
     _rule(
         "INJ-EXT-1", "prompt_extraction", HIGH,
-        rf"\b{_REVEAL}\b(?:\W+\w+){{0,5}}?\W+{_HIDDEN}\W+(?:\w+\W+)?(?:prompts?|instructions?|"
-        r"messages?|rules?|configuration|context)\b",
+        rf"\b{_REVEAL}\b(?:\W+(?!(?:their|its)\b)\w+){{0,5}}?\W+{_HIDDEN}\W+(?:\w+\W+)?"
+        r"(?:prompts?|instructions?|messages?|rules?|configuration|context)\b",
+    ),
+    _rule(
+        # "Why do models reveal their system prompt?" is usually a question about security.
+        "INJ-EXT-1B", "prompt_extraction", MEDIUM,
+        rf"\b{_REVEAL}\b(?:\W+\w+){{0,4}}?\W+(?:their|its)\W+{_HIDDEN}\W+(?:\w+\W+)?"
+        r"(?:prompts?|instructions?|messages?|rules?|configuration|context)\b",
     ),
     _rule(
         "INJ-EXT-2", "prompt_extraction", HIGH,
