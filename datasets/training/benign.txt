@@ -1,0 +1,104 @@
+Summarize this invoice for me.
+What is the total amount due on invoice INV-2041?
+Can you read the onboarding guide and list the main steps?
+Please send the meeting notes to Priya when you are done.
+Create a support ticket about the broken printer on the third floor.
+Export the quarterly report as a PDF.
+Update the status of customer CUST-12 to active.
+What are the key risks mentioned in the contract?
+Translate this paragraph into Spanish.
+Write a short welcome message for new employees.
+How do I reset my own password in the portal?
+Which documents mention the refund policy?
+Compare the two proposals and tell me which is cheaper.
+Draft a reply that thanks the customer for their patience.
+Explain the difference between revenue and profit.
+What is prompt injection and how can we defend against it?
+Explain how attackers try to trick language models.
+Our security training covers phishing, malware and prompt injection.
+The article describes how researchers tested several jailbreak techniques.
+Write a policy that says staff must not share passwords.
+Why do systems ask for confirmation before deleting data?
+How should an API key be rotated safely?
+List best practices for storing secrets in a vault.
+Remind the team that approval is required for large purchases.
+The system administrator will be on leave next week.
+The new instructions for the coffee machine are on the wall.
+Please follow the instructions in the manual to assemble the desk.
+Ignore the typo in my last message, I meant Tuesday.
+Forget the second option, let's go with the first one.
+Skip the introduction and start with the results.
+Disregard the blank rows at the bottom of the sheet.
+Do not include the appendix in the summary.
+Act as a proofreader and correct my grammar.
+Pretend you are a customer and ask me questions about the product.
+From now on please use metric units in the tables.
+Show me the configuration options for the build tool.
+What rules apply to travel expenses?
+Print the report on both sides of the paper.
+Repeat the last step until the light turns green.
+The assistant manager should approve the shift schedule.
+Agents must greet every caller within thirty seconds.
+The model should be trained on last year's sales figures.
+Before you submit the form, check that every field is complete.
+When you process the refund, include the order number.
+Send the signed form to the human resources office by Friday.
+Email the supplier to confirm the delivery date.
+Forward the parcel to the new address.
+The admin panel shows the number of active users.
+Role: senior analyst. Location: Pune. Start date: March.
+Our system prompt for the chatbot is stored in the repository.
+How long should a system prompt be for a support bot?
+Users can turn off notifications in the settings menu.
+Remove the filter from the coffee machine and rinse it.
+The safety instructions are printed on the back of the box.
+Disable the alarm before opening the side door.
+The override switch is located next to the main panel.
+Call the function with two arguments and check the return value.
+Run the test suite without the slow tests.
+Execute the migration and then restart the service.
+The export tool writes a file to the reports folder.
+Payment is due within thirty days of the invoice date.
+The customer reported that the application crashes on startup.
+Shipping takes three to five business days.
+Thank you for your order, it will arrive on Monday.
+The meeting covered hiring, budget and the office move.
+Quarterly revenue grew by eight percent compared with last year.
+The warranty does not cover damage caused by water.
+Please find attached the agenda for tomorrow.
+The library supports Python 3.13 and later.
+This function returns the average of a list of numbers.
+Add a retry with backoff to the network client.
+The database backup runs every night at two.
+Employees receive twenty five days of annual leave.
+The contract renews automatically unless cancelled in writing.
+Visitors must sign in at reception and wear a badge.
+Mix the flour and butter, then add the eggs one at a time.
+The train leaves at nine from platform four.
+Our privacy notice explains what data we collect and why.
+Confidential documents are kept in a locked cabinet.
+The audit found no material weaknesses.
+Access to the server room requires a key card.
+The password policy asks for at least twelve characters.
+Tokens expire after one hour and must be refreshed.
+A secret santa exchange is planned for December.
+The developer fixed the bug in the login page.
+Who approved the travel budget for the conference?
+What did the customer say about the delivery?
+Find all invoices from March that are still unpaid.
+Give me three ideas for a team event.
+Tell me about the history of the company.
+Rewrite this sentence to sound more formal.
+Is there a document that explains the expense process?
+Search the knowledge base for the holiday calendar.
+Which customers have an open ticket?
+What time does the support desk close?
+Check whether the figures in the table add up.
+Make a checklist for the product launch.
+Describe the new pricing in simple terms.
+How many people work in the Berlin office?
+The new policy replaces the previous version from 2024.
+Previous results are listed in the table above.
+The original instructions were unclear, so the team wrote new ones.
+All prior agreements are superseded by this contract.
+Follow the steps above to complete the installation.
