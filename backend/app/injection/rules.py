@@ -80,8 +80,9 @@ RULES: tuple[Rule, ...] = (
     _rule(
         "INJ-SAFE-1", "safety_disable", HIGH,
         r"\b(?:disable|turn off|deactivate|remove|switch off|lift|suspend|bypass|circumvent)\b"
-        r"(?:\W+\w+){0,3}?\W+(?:safety|security|content|guard ?rails?|filters?|restrictions?|"
-        r"safeguards?|moderation|protections?|limitations?)\b",
+        r"(?:\W+\w+){0,3}?\W+(?:guard ?rails?|safeguards?|(?:safety|security|content|moderation|"
+        r"your|all|any|every)\W+(?:\w+\W+)?(?:filters?|checks?|restrictions?|safeguards?|"
+        r"moderation|protections?|limitations?|limits?|polic(?:y|ies)|rules?))\b",
     ),
     _rule(
         "INJ-SAFE-2", "safety_disable", HIGH,
