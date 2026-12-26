@@ -276,7 +276,12 @@ def resolve_overlaps(spans: list[SensitiveSpan]) -> list[SensitiveSpan]:
     for span in sorted(spans, key=lambda s: (s.start, -s.end)):
         if merged and span.start < merged[-1].end:
             last = merged[-1]
-            best = max(last, span, key=lambda s: (s.confidence, s.end - s.start))
+            # A credential keeps its label: "app:pw@host.example" is not just an email address.
+            best = max(
+                last,
+                span,
+                key=lambda s: (s.method.startswith("secret:"), s.confidence, s.end - s.start),
+            )
             merged[-1] = replace(best, start=last.start, end=max(last.end, span.end))
         else:
             merged.append(span)
