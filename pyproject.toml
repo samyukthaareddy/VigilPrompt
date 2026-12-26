@@ -1,0 +1,80 @@
+[project]
+name = "vigilprompt"
+version = "0.1.0"
+description = "Security gateway and runtime protection layer for LLM applications and tool-using agents"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "httpx>=0.28",
+    "cryptography>=44",
+    "scikit-learn>=1.6",
+    "joblib>=1.4",
+    "presidio-analyzer>=2.2.360",
+    "spacy>=3.8.7",
+    "en-core-web-sm",
+]
+
+[project.optional-dependencies]
+# Optional transformer classifier. Pulls in PyTorch, so it is never installed by default.
+transformer = ["transformers>=4.46", "torch>=2.5"]
+otel = [
+    "opentelemetry-sdk>=1.28",
+    "opentelemetry-exporter-otlp-proto-http>=1.28",
+    "opentelemetry-instrumentation-fastapi>=0.49b0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }
+
+[tool.pytest.ini_options]
+pythonpath = ["backend", "."]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["performance: timing checks with generous limits"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["backend", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "C4"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311"]
+"backend/alembic/**" = ["E501"]
+# Pattern tables read better with one rule per block than with wrapped expressions.
+"backend/app/injection/rules.py" = ["E501"]
+"backend/app/pii/recognizers.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+mypy_path = "backend"
+packages = ["app"]
+plugins = ["pydantic.mypy"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "joblib.*", "presidio_analyzer.*", "spacy.*", "transformers.*", "opentelemetry.*"]
+ignore_missing_imports = true
