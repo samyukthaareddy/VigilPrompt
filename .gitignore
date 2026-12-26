@@ -26,6 +26,7 @@ frontend/dist/
 *.tsbuildinfo
 
 # Editors and OS
+.serena/
 .idea/
 .vscode/
 .DS_Store
