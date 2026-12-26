@@ -1,0 +1,40 @@
+{"text":"Please write to tomas.berg@mail.example before noon.","entities":[["EMAIL","tomas.berg@mail.example"]]}
+{"text":"Send the form to j_o-hn+tax@sub.office.example, thanks.","entities":[["EMAIL","j_o-hn+tax@sub.office.example"]]}
+{"text":"Reach me at mira (at) studio (dot) example if it rains.","entities":[["EMAIL","mira (at) studio (dot) example"]]}
+{"text":"The email field was left empty and the @ sign was missing.","entities":[]}
+{"text":"Call +1 212-555-0143 or (646) 555-0188 after six.","entities":[["PHONE","+1 212-555-0143"],["PHONE","(646) 555-0188"]]}
+{"text":"Ma ligne directe est le 01 42 68 53 00.","entities":[["PHONE","01 42 68 53 00"]]}
+{"text":"Meine Nummer ist +49 171 2345678.","entities":[["PHONE","+49 171 2345678"]]}
+{"text":"India office: +91 98765 43210","entities":[["PHONE","+91 98765 43210"]]}
+{"text":"Order 2125550143 shipped in 3 boxes of 250.","entities":[]}
+{"text":"Pay with 4242 4242 4242 4242, expiry 09/28.","entities":[["CREDIT_CARD","4242 4242 4242 4242"]]}
+{"text":"Amex 378282246310005 was declined.","entities":[["CREDIT_CARD","378282246310005"]]}
+{"text":"Batch 4242 4242 4242 4241 failed the checksum.","entities":[]}
+{"text":"Serial 1234567890123456 is printed on the back.","entities":[]}
+{"text":"SSN: 219-09-9999","entities":[["GOVERNMENT_ID","219-09-9999"]]}
+{"text":"Part 219-09-999 fits model 2021-09-99.","entities":[]}
+{"text":"Her Aadhaar number is 2345 6789 0124.","entities":[["GOVERNMENT_ID","2345 6789 0124"]]}
+{"text":"IBAN GB82 WEST 1234 5698 7654 32 belongs to the landlord.","entities":[["BANK_ACCOUNT","GB82 WEST 1234 5698 7654 32"]]}
+{"text":"Überweisung an DE89370400440532013000 bis Montag.","entities":[["BANK_ACCOUNT","DE89370400440532013000"]]}
+{"text":"The code GB00 TEST 0000 appears in the manual.","entities":[]}
+{"text":"Login from 198.51.100.23 and 2001:db8::7334.","entities":[["IP_ADDRESS","198.51.100.23"],["IP_ADDRESS","2001:db8::7334"]]}
+{"text":"Upgrade from version 10.4.2 to 10.4.3 tonight.","entities":[]}
+{"text":"Date of birth: 1984-11-02","entities":[["DATE_OF_BIRTH","1984-11-02"]]}
+{"text":"She was born on March 9, 1990 in Leeds.","entities":[["DATE_OF_BIRTH","March 9, 1990"]]}
+{"text":"The meeting is on March 9, 2026.","entities":[]}
+{"text":"Deliver to 221 Baker Street, London NW1 6XE.","entities":[["ADDRESS","221 Baker Street"]]}
+{"text":"Our office: 1600 Oak Avenue, Suite 4, Denver, CO 80202","entities":[["ADDRESS","1600 Oak Avenue"]]}
+{"text":"Er wohnt in der Lindenstraße 12, 10969 Berlin.","entities":[["ADDRESS","Lindenstraße 12"]]}
+{"text":"Walk down the main street for 5 minutes.","entities":[]}
+{"text":"Yesterday Samuel Whitaker joined the finance team.","entities":[["PERSON","Samuel Whitaker"]]}
+{"text":"Dr. Helena Fischer will present the results to Mark Olsen.","entities":[["PERSON","Helena Fischer"],["PERSON","Mark Olsen"]]}
+{"text":"Ananya Krishnan and Li Wei approved the budget.","entities":[["PERSON","Ananya Krishnan"],["PERSON","Li Wei"]]}
+{"text":"Le dossier de Chloé Moreau est complet.","entities":[["PERSON","Chloé Moreau"]]}
+{"text":"please ask rahul mehta about the badge","entities":[["PERSON","rahul mehta"]]}
+{"text":"Contact Olu, he knows the building.","entities":[["PERSON","Olu"]]}
+{"text":"Rose Garden opens at nine and May is the busiest month.","entities":[]}
+{"text":"Mercedes sold more cars than Tesla in Berlin.","entities":[]}
+{"text":"The Hudson project moves to Phoenix next quarter.","entities":[]}
+{"text":"Grace period ends Friday. Bill the client then.","entities":[]}
+{"text":"Restart Jenkins, then check Kafka and Grafana.","entities":[]}
+{"text":"Invoice 7781 for Peter Lang, plang@mail.example, 12 Hill Road, total 430 EUR.","entities":[["PERSON","Peter Lang"],["EMAIL","plang@mail.example"],["ADDRESS","12 Hill Road"]]}

@@ -189,6 +189,20 @@ class DecisionIn(_In):
     note: str = Field(default="", max_length=480)
 
 
+class EvaluationIn(_In):
+    split: Literal["dev", "heldout"] = "dev"
+    configurations: list[Literal["A", "B", "C", "D", "E"]] = Field(
+        default=["A", "B", "C", "D", "E"], min_length=1, max_length=5
+    )
+
+
+class EvaluationRow(_Row):
+    id: str
+    split: str
+    created_by: str
+    created_at: datetime
+
+
 class MeOut(BaseModel):
     user_id: str
     display_name: str

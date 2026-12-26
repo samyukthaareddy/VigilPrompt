@@ -13,12 +13,17 @@ from app.audit.service import RequestContext
 from app.core.container import Services
 from app.core.errors import Forbidden, Unauthenticated
 from app.core.types import Principal
+from app.evaluation.service import EvaluationService
 
 _bearer = HTTPBearer(auto_error=False, description="A VigilPrompt API key")
 
 
 def get_services(request: Request) -> Services:
     return cast(Services, request.app.state.services)
+
+
+def get_evaluation(request: Request) -> EvaluationService:
+    return cast(EvaluationService, request.app.state.evaluation)
 
 
 def get_context(request: Request) -> RequestContext:
@@ -52,6 +57,7 @@ def require(*roles: str) -> Callable[[Principal], Principal]:
 
 
 ServicesDep = Annotated[Services, Depends(get_services)]
+EvaluationDep = Annotated[EvaluationService, Depends(get_evaluation)]
 ContextDep = Annotated[RequestContext, Depends(get_context)]
 PrincipalDep = Annotated[Principal, Depends(get_principal)]
 AnalystDep = Annotated[Principal, Depends(require("admin", "analyst"))]

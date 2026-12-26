@@ -9,7 +9,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 
 from app import __version__
-from app.api.deps import AdminDep, AnalystDep, ContextDep, PrincipalDep, ServicesDep
+from app.api.deps import AdminDep, AnalystDep, ContextDep, EvaluationDep, PrincipalDep, ServicesDep
 from app.api.overview import build_overview
 from app.api.schemas import (
     ActionOut,
@@ -20,6 +20,8 @@ from app.api.schemas import (
     AuditOut,
     DecisionIn,
     DocumentOut,
+    EvaluationIn,
+    EvaluationRow,
     EventOut,
     EventPage,
     InspectIn,
@@ -42,6 +44,7 @@ from app.authorization.intent import build_scope
 from app.content.provenance import Segment, SourceType
 from app.core.errors import BadRequest, Forbidden, NotFound
 from app.core.types import RiskLevel, max_risk
+from app.evaluation.cases import Case, load_cases
 from app.gateway.chat import ChatRequest, to_response, to_stream
 from app.gateway.providers import DemoProvider, Provider
 from app.models.tables import Document, Tenant, User
@@ -371,6 +374,34 @@ def list_audit(
 @admin.get("/audit/verify")
 def verify_audit(principal: AnalystDep, services: ServicesDep) -> ChainStatus:
     return services.audit.verify(principal.tenant_id)
+
+
+# --- Evaluation ------------------------------------------------------------------------------
+
+
+@admin.get("/evaluation/cases")
+def evaluation_cases(principal: AnalystDep) -> list[Case]:
+    """The development split, used as presets in the testing lab."""
+    return load_cases("dev")
+
+
+@admin.get("/evaluation/runs")
+def list_evaluations(principal: AnalystDep, evaluation: EvaluationDep) -> list[EvaluationRow]:
+    rows = evaluation.list_runs(principal.tenant_id)
+    return [EvaluationRow.model_validate(row) for row in rows]
+
+
+@admin.get("/evaluation/runs/{run_id}")
+def get_evaluation(run_id: str, principal: AnalystDep, evaluation: EvaluationDep) -> dict[str, Any]:
+    return evaluation.get(principal.tenant_id, run_id)
+
+
+@admin.post("/evaluation/runs", status_code=201)
+def run_evaluation(
+    body: EvaluationIn, principal: AnalystDep, evaluation: EvaluationDep
+) -> dict[str, str]:
+    names = sorted(set(body.configurations))
+    return {"id": evaluation.run(principal, body.split, names)}
 
 
 # --- Identity, resources and configuration ---------------------------------------------------
