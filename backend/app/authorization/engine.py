@@ -297,6 +297,8 @@ class AuthorizationEngine:
             return
 
         def covers(grant: ScopeGrant) -> bool:
+            if spec.intent_verbs and grant.clause.split()[0] not in spec.intent_verbs:
+                return False
             return any(term in grant.clause for term in spec.intent_terms) or any(
                 name in grant.resources for name in resources
             )
