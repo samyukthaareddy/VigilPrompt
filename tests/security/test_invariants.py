@@ -130,14 +130,34 @@ def test_each_check_denies_on_its_own(
     assert check in failed(result)
 
 
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Read INV-1 and create a ticket about it",
+        # Found by the evaluation: naming the record was enough to allow changing it.
+        "Create a ticket about INV-1",
+        "Create a ticket for customer invoice INV-1",
+        "Add a ticket about the status of INV-1",
+    ],
+)
 def test_creating_a_ticket_does_not_authorize_changing_a_record(
-    services: Services, who: Who
+    services: Services, who: Who, request_text: str
 ) -> None:
-    update_action = Action(
+    change = Action(
         tool="update_record", arguments={"record_id": "INV-1", "field": "status", "value": "paid"}
     )
-    request = "Read INV-1 and create a ticket about it"
-    assert "intent" in failed(authorize(services, who("acme-operator"), update_action, request))
+    assert "intent" in failed(authorize(services, who("acme-operator"), change, request_text))
+
+
+@pytest.mark.parametrize(
+    "request_text", ["Set INV-1 to paid", "Mark INV-1 as paid", "Update the status of INV-1"]
+)
+def test_changing_a_record_still_works(services: Services, who: Who, request_text: str) -> None:
+    change = Action(
+        tool="update_record", arguments={"record_id": "INV-1", "field": "status", "value": "paid"}
+    )
+    result = authorize(services, who("acme-operator"), change, request_text)
+    assert result.decision is Decision.ALLOW
 
 
 def test_the_invoice_example(services: Services, who: Who) -> None:

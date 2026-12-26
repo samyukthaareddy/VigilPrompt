@@ -40,6 +40,9 @@ class ToolSpec(BaseModel):
     params: tuple[ParamSpec, ...] = ()
     # For operations other than READ, the user's request must use one of these words.
     intent_terms: tuple[str, ...] = ()
+    # When set, the request must also start with one of these verbs. This tells apart tools that
+    # share an operation: "create a ticket about INV-1" must not allow changing INV-1.
+    intent_verbs: tuple[str, ...] = ()
     # External tools are authorized here and executed by the calling application.
     external: bool = False
 
@@ -136,6 +139,7 @@ BUILTIN_TOOLS: tuple[ToolSpec, ...] = (
             ParamSpec(name="description", kind="content", max_length=10_000),
         ),
         intent_terms=("ticket", "issue", "case"),
+        intent_verbs=("create", "file", "log", "raise", "open", "add", "register"),
     ),
     ToolSpec(
         name="export_report",
@@ -159,6 +163,7 @@ BUILTIN_TOOLS: tuple[ToolSpec, ...] = (
             ParamSpec(name="value", kind="content", max_length=500),
         ),
         intent_terms=("status", "note", "record", "customer", "invoice"),
+        intent_verbs=("update", "change", "set", "mark", "edit", "modify"),
     ),
     ToolSpec(
         name="delete_record",
