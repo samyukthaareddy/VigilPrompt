@@ -104,6 +104,7 @@ def build_messages(segments: list[Segment]) -> list[dict[str, str]]:
             {
                 "segment_id": segment.id,
                 "source": segment.source.value,
+                "origin": segment.origin,
                 "trust": segment.trust.value,
                 "content": segment.content,
             }
