@@ -78,6 +78,8 @@ class InspectionService:
                 decision, handling = Enforcement.BLOCK, "Blocked"
             elif report.risk.rank >= rules.review_direct_at.rank:
                 handling = "Allowed and flagged for review. Side effects now carry higher risk."
+        elif segment.trust is TrustLevel.MODEL:
+            handling = "Earlier model output. It carries no authority."
         else:
             # System and developer text is trusted configuration, so findings are advice only.
             handling = "Trusted configuration. Findings are advisory."

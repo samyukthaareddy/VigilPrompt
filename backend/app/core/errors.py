@@ -12,6 +12,10 @@ class VigilError(Exception):
         self.message = message
 
 
+class BadRequest(VigilError):
+    status, code = 400, "bad_request"
+
+
 class Unauthenticated(VigilError):
     status, code = 401, "unauthenticated"
 

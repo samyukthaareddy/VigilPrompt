@@ -53,6 +53,10 @@ class Settings(BaseSettings):
         return self
 
     @property
+    def uses_dev_secret(self) -> bool:
+        return self.secret == DEV_SECRET
+
+    @property
     def secret(self) -> str:
         return self.secret_key.get_secret_value()
 
