@@ -208,6 +208,12 @@ RECOGNIZERS: tuple[Recognizer, ...] = (
         _compile(r"(?<![\w-])(?:\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![\w-])"), 0.85, _phone_valid,
     ),
     Recognizer(
+        # Ten digits written in pairs, as in France: 01 23 45 67 89.
+        "PHONE", "phone_paired",
+        _compile(r"(?<![\w-])(?<!\d[ .])0[1-9](?:([ .-])\d{2})(?:\1\d{2}){3}(?![\w-])(?![ .]\d)"),
+        0.8, _phone_valid,
+    ),
+    Recognizer(
         "PHONE", "phone_context", _compile(r"(?<![\w-])\d(?:[ .\-]?\d){7,13}(?![\w-])"), 0.85,
         _phone_valid,
         _compile(
@@ -220,7 +226,8 @@ RECOGNIZERS: tuple[Recognizer, ...] = (
         re.compile(
             rf"\b\d{{1,5}}[A-Za-z]?,?\s+(?:[A-Z][\w'.-]*\s+){{1,4}}(?i:{_STREET})\b\.?"
             r"(?:,?\s+(?:Apt|Suite|Unit|Flat|Floor|#)\.?\s*\w+)?"
-            r"(?:,\s*[A-Z][\w .'-]{1,30}){0,2}(?:,?\s+[A-Z]{2})?(?:\s+\d{5}(?:-\d{4})?)?"
+            r"(?:,\s*[A-Z][a-z][\w'-]*(?:\s[A-Z][a-z][\w'-]*){0,2}){0,2}"
+            r"(?:,?\s+[A-Z]{2}\b)?(?:\s+\d{5}(?:-\d{4})?\b)?"
         ), 0.85,
     ),
     Recognizer(

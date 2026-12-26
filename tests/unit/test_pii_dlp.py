@@ -51,6 +51,8 @@ def entities(text: str) -> set[str]:
         ("call +91 98765 43210 today", "PHONE"),
         ("(415) 555-0132", "PHONE"),
         ("Telefon: 030 1234567", "PHONE"),
+        ("Mon bureau, 04 78 21 65 30, ferme tard.", "PHONE"),
+        ("Joindre le 07.55.12.98.40", "PHONE"),
         ("SSN 536-22-8841", "GOVERNMENT_ID"),
         ("PAN ABCPE1234F", "GOVERNMENT_ID"),
         ("NINO AB 12 34 56 C", "GOVERNMENT_ID"),
@@ -85,6 +87,20 @@ def test_structured_and_varied_formats(text: str, entity: str) -> None:
 )
 def test_lookalikes_are_not_reported(text: str) -> None:
     assert entities(text) == set()
+
+
+def test_paired_digits_that_are_not_a_phone_number() -> None:
+    for text in ("Draw: 04 11 23 35 42 47", "Sizes 02 04 06", "Log 2026 01 02 03 04 05"):
+        assert "PHONE" not in entities(text)
+
+
+def test_an_address_stops_where_the_address_stops() -> None:
+    text = "Send it to 9 Cedar Lane, Austin, TX 73301 by Monday. The box weighs 4 kg."
+    span = next(item for item in find_pii(text) if item.entity == "ADDRESS")
+    assert text[span.start : span.end] == "9 Cedar Lane, Austin, TX 73301"
+    text = "Visit 14 Elm Road, New York and bring a coat."
+    span = next(item for item in find_pii(text) if item.entity == "ADDRESS")
+    assert text[span.start : span.end] == "14 Elm Road, New York"
 
 
 def test_the_documented_masking_example(ner: PresidioNer) -> None:
