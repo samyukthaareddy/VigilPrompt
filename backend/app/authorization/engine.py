@@ -170,7 +170,8 @@ class AuthorizationEngine:
                 "tenant_permission",
                 tenant is not None
                 and operation.value in tenant.allowed_operations
-                and spec.name in tenant.allowed_tools,
+                # The tenant's own policy declares its external tools. Operations still apply.
+                and (spec.external or spec.name in tenant.allowed_tools),
                 "Tenant may use this tool",
                 "Tenant may not use this tool",
             )

@@ -14,6 +14,7 @@ from app.authorization.grants import GrantSigner
 from app.config.settings import Settings
 from app.database.session import Database
 from app.dlp.engine import DlpEngine
+from app.gateway.chat import ChatGateway
 from app.gateway.inspection import InspectionService
 from app.gateway.providers import Provider, build_provider
 from app.injection.advanced import OllamaDetector, SuspicionScorer, TransformerDetector
@@ -46,6 +47,7 @@ class Services:
     inspection: InspectionService
     validator: OutputValidator
     runtime: AgentRuntime
+    chat: ChatGateway
     provider: Provider
 
 
@@ -86,6 +88,7 @@ def build_services(
     executor = ToolExecutor(db, signer, approvals, audit)
     inspection = InspectionService(detector, dlp, audit, settings.max_content_chars)
     validator = OutputValidator(dlp)
+    runtime = AgentRuntime(policies, inspection, engine, approvals, executor, validator, audit)
     return Services(
         settings=settings,
         db=db,
@@ -101,6 +104,7 @@ def build_services(
         executor=executor,
         inspection=inspection,
         validator=validator,
-        runtime=AgentRuntime(policies, inspection, engine, approvals, executor, validator, audit),
+        runtime=runtime,
+        chat=ChatGateway(policies, inspection, runtime, validator, audit),
         provider=build_provider(settings),
     )
