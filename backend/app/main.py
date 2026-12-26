@@ -18,6 +18,7 @@ from app.api.middleware import RateLimiter, RequestMiddleware
 from app.config.settings import Settings, get_settings
 from app.core.container import Services, build_services
 from app.core.errors import SecurityUnavailable, VigilError
+from app.evaluation.service import EvaluationService
 from app.observability.logs import configure_logging
 
 log = logging.getLogger(__name__)
@@ -36,6 +37,8 @@ def create_app(settings: Settings | None = None, services: Services | None = Non
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.log_level)
         app.state.services = services or build_services(settings)
+        built: Services = app.state.services
+        app.state.evaluation = EvaluationService(built.db, settings, built.scorers, built.ner)
         if settings.uses_dev_secret:
             log.warning("using_the_development_secret")
         try:

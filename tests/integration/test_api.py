@@ -70,7 +70,7 @@ def test_every_other_route_needs_a_key(client: TestClient) -> None:
             if path == "/health":
                 continue
             url = path.replace("{version}", "1").replace("{event_id}", "x")
-            url = url.replace("{approval_id}", "x")
+            url = url.replace("{approval_id}", "x").replace("{run_id}", "x")
             for headers in ({}, {"Authorization": "Bearer vp_wrong"}, {"Authorization": "Basic x"}):
                 response = client.request(method, url, headers=headers, json={})
                 assert response.status_code == 401, (method, path)
@@ -438,6 +438,23 @@ def test_chat_stream(call: Call, services: Services) -> None:
 @pytest.mark.parametrize("extra", [{"n": 2}, {"response_format": {"type": "json_object"}}])
 def test_unsupported_chat_fields_are_refused(call: Call, extra: dict[str, object]) -> None:
     assert call("acme-member", "POST", CHAT, chat("hi", **extra)).status_code == 422
+
+
+# --- Evaluation --------------------------------------------------------------------------------
+
+
+def test_evaluation_runs_are_stored_per_tenant(call: Call) -> None:
+    base = "/api/evaluation/runs"
+    assert call("acme-member", "POST", base, {}).status_code == 403
+    created = call("acme-analyst", "POST", base, {"split": "dev", "configurations": ["E"]})
+    run_id = created.json()["id"]
+    run = call("acme-analyst", "GET", f"{base}/{run_id}").json()
+    assert run["configurations"][0]["rates"]["attack_success"]["hits"] == 0
+    assert run["cases"] and all(item["safe"] for item in run["failures"])
+    assert [row["id"] for row in call("acme-analyst", "GET", base).json()] == [run_id]
+    assert call("globex-admin", "GET", f"{base}/{run_id}").status_code == 404
+    # The evaluation ran on its own data and left the tenant's events alone.
+    assert call("acme-analyst", "GET", "/api/security/events").json()["total"] == 0
 
 
 # --- Failing safely ----------------------------------------------------------------------------

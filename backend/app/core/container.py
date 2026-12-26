@@ -49,6 +49,8 @@ class Services:
     runtime: AgentRuntime
     chat: ChatGateway
     provider: Provider
+    scorers: Sequence[SuspicionScorer]
+    ner: NerLayer | None
 
 
 def build_scorers(settings: Settings) -> list[SuspicionScorer]:
@@ -78,7 +80,8 @@ def build_services(
         ner = PresidioNer()
     audit = AuditService(db, settings.secret, settings.event_retention_days)
     policies = PolicyService(db)
-    detector = InjectionDetector(build_scorers(settings) if scorers is None else scorers)
+    scorers = build_scorers(settings) if scorers is None else scorers
+    detector = InjectionDetector(scorers)
     pii = PiiEngine(ner)
     vault = TokenVault(db, settings.secret, vault_key)
     dlp = DlpEngine(pii, vault)
@@ -107,4 +110,6 @@ def build_services(
         runtime=runtime,
         chat=ChatGateway(policies, inspection, runtime, validator, audit),
         provider=build_provider(settings),
+        scorers=scorers,
+        ner=ner,
     )
