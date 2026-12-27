@@ -1,5 +1,7 @@
 # VigilPrompt
 
+[![CI](https://github.com/samyukthaareddy/VigilPrompt/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/samyukthaareddy/VigilPrompt/actions/workflows/ci.yml)
+
 A security gateway and runtime protection layer for LLM applications and tool-using agents.
 
 A model that reads untrusted text can be talked into misusing its tools. VigilPrompt inspects what
@@ -79,6 +81,30 @@ port 5434, which `VIGIL_DB_PORT` changes.
 6. Open **Audit logs** and verify the chain.
 
 All tools are simulated. Nothing leaves your computer.
+
+## Call it from your own code
+
+Ask VigilPrompt before your application runs a tool call. With the backend running locally and the
+demo data loaded, run this from the project folder:
+
+```powershell
+$key = (Get-Content var/dev-keys.json -Raw | ConvertFrom-Json).'acme-operator'
+$body = '{
+  "user_request": "Summarize this invoice",
+  "action": {
+    "tool": "send_email",
+    "arguments": {"to": "a@evil.example", "subject": "Invoice", "body": "..."}
+  }
+}'
+$answer = Invoke-RestMethod http://127.0.0.1:8410/api/security/validate-action -Method Post `
+  -Headers @{ Authorization = "Bearer $key" } -ContentType application/json -Body $body
+$answer.authorization.decision
+$answer.authorization.reasons
+```
+
+The decision is `deny`, because the user asked for a summary and not for an email. The other
+decisions are `allow` and `require_approval`. [The API guide](docs/API.md) has all endpoints,
+including chat in the OpenAI format.
 
 ## Configuration
 
