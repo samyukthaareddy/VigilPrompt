@@ -23,11 +23,6 @@ dependencies = [
 [project.optional-dependencies]
 # Optional transformer classifier. Pulls in PyTorch, so it is never installed by default.
 transformer = ["transformers>=4.46", "torch>=2.5"]
-otel = [
-    "opentelemetry-sdk>=1.28",
-    "opentelemetry-exporter-otlp-proto-http>=1.28",
-    "opentelemetry-instrumentation-fastapi>=0.49b0",
-]
 
 [dependency-groups]
 dev = [
@@ -75,5 +70,5 @@ plugins = ["pydantic.mypy"]
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "joblib.*", "presidio_analyzer.*", "spacy.*", "transformers.*", "opentelemetry.*"]
+module = ["sklearn.*", "joblib.*", "presidio_analyzer.*", "spacy.*", "transformers.*"]
 ignore_missing_imports = true
