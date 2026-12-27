@@ -42,7 +42,6 @@ class Settings(BaseSettings):
     max_body_bytes: int = 2_000_000
     rate_limit_per_minute: int = 300
     cors_origins: list[str] = ["http://localhost:5410", "http://127.0.0.1:5410"]
-    otel_endpoint: str | None = None
     log_level: str = "INFO"
 
     @model_validator(mode="after")
