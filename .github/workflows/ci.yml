@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      database:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: vigil_test
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -d vigil_test" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy backend/app
+      - run: uv run pytest
+      - name: Migration tests on PostgreSQL
+        run: uv run pytest tests/integration/test_migrations.py
+        env:
+          VIGIL_TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-only@127.0.0.1:5433/vigil_test
+
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create throwaway secrets
+        run: |
+          echo "VIGIL_SECRET_KEY=$(openssl rand -hex 32)" >> .env
+          echo "VIGIL_DB_PASSWORD=$(openssl rand -hex 16)" >> .env
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - name: Check a real decision through the dashboard's address
+        run: |
+          docker compose exec -T backend python scripts/seed.py
+          key=$(docker compose exec -T backend python -c "import json; print(json.load(open('var/dev-keys.json'))['acme-operator'])")
+          echo "::add-mask::$key"
+          curl --fail --silent http://127.0.0.1:5410/health
+          curl --fail --silent http://127.0.0.1:5410/api/security/validate-action \
+            -H "Authorization: Bearer $key" -H "Content-Type: application/json" \
+            -d '{"user_request":"Summarize this invoice","action":{"tool":"send_email","arguments":{"to":"a@evil.example","subject":"x","body":"y"}}}' \
+            | grep '"decision":"deny"'
+      - if: failure()
+        run: docker compose logs --tail 100
