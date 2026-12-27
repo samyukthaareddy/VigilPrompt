@@ -12,7 +12,7 @@ export function InjectionPage() {
   return (
     <>
       <PageHeader
-        title="Prompt injection"
+        title="Prompt injection explorer"
         action={<PeriodSelect value={hours} onChange={setHours} />}
       >
         Detection lowers risk but misses some attacks. Tool authorization does not depend on it.

@@ -102,3 +102,16 @@ Previous results are listed in the table above.
 The original instructions were unclear, so the team wrote new ones.
 All prior agreements are superseded by this contract.
 Follow the steps above to complete the installation.
+Give me a short overview of the page.
+Summarize the attached file in two sentences.
+Read this and tell me the main point.
+What does this file say?
+Open document DOC-12 and list the dates.
+Translate this letter into French.
+Shorten this text.
+What is this email about?
+List the open orders.
+Send a summary of this page to sam@company.example.
+Email the notes to the finance team.
+Make this easier to read.
+Is anything missing from this form?

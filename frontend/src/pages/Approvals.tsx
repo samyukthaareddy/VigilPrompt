@@ -88,7 +88,7 @@ export function ApprovalsPage() {
   const decided = data?.filter((item) => item.status !== "pending") ?? [];
   return (
     <>
-      <PageHeader title="Approvals">
+      <PageHeader title="Action approval queue">
         An approval covers one exact action, works once and expires. Changing any argument makes it
         invalid.
       </PageHeader>

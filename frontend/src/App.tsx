@@ -4,11 +4,13 @@ import {
   ClipboardCheck,
   Database,
   FileLock,
+  Files,
   FlaskConical,
   Gauge,
   LogOut,
   Menu,
   ScrollText,
+  Search,
   Settings,
   ShieldAlert,
   Siren,
@@ -24,10 +26,12 @@ import { useMe } from "./hooks/useMe";
 import { ApprovalsPage } from "./pages/Approvals";
 import { AuditPage } from "./pages/Audit";
 import { ConfigurationPage } from "./pages/Configuration";
+import { DlpPage } from "./pages/Dlp";
 import { EvaluationPage } from "./pages/Evaluation";
 import { EventsPage } from "./pages/Events";
 import { InjectionPage } from "./pages/Injection";
 import { LabPage } from "./pages/Lab";
+import { LivePage } from "./pages/Live";
 import { OverviewPage } from "./pages/Overview";
 import { PiiPage } from "./pages/Pii";
 import { PoliciesPage } from "./pages/Policies";
@@ -51,18 +55,20 @@ const GROUPS: { title: string; pages: Page[] }[] = [
     title: "Monitor",
     pages: [
       { path: "/", label: "Security overview", icon: Gauge, element: <OverviewPage /> },
-      { path: "/events", label: "Live security events", icon: Activity, element: <EventsPage /> },
+      { path: "/live", label: "Live threat monitor", icon: Activity, element: <LivePage /> },
       { path: "/injection", label: "Prompt injection", icon: ShieldAlert, element: <InjectionPage /> },
-      { path: "/pii", label: "PII activity", icon: UserLock, element: <PiiPage /> },
-      { path: "/tools", label: "Tool calls", icon: Wrench, element: <ToolsPage />, everyone: true },
-      { path: "/sources", label: "Context sources", icon: Database, element: <SourcesPage /> },
+      { path: "/indirect", label: "Indirect injection", icon: Database, element: <SourcesPage /> },
+      { path: "/pii", label: "PII detection", icon: UserLock, element: <PiiPage /> },
+      { path: "/events", label: "Event explorer", icon: Search, element: <EventsPage /> },
     ],
   },
   {
     title: "Control",
     pages: [
-      { path: "/policies", label: "DLP policies", icon: FileLock, element: <PoliciesPage /> },
-      { path: "/approvals", label: "Approvals", icon: ClipboardCheck, element: <ApprovalsPage />, everyone: true },
+      { path: "/tools", label: "Tool authorization", icon: Wrench, element: <ToolsPage />, everyone: true },
+      { path: "/dlp", label: "DLP policy manager", icon: FileLock, element: <DlpPage /> },
+      { path: "/policies", label: "Policy management", icon: Files, element: <PoliciesPage /> },
+      { path: "/approvals", label: "Approval queue", icon: ClipboardCheck, element: <ApprovalsPage />, everyone: true },
       { path: "/audit", label: "Audit logs", icon: ScrollText, element: <AuditPage /> },
     ],
   },
@@ -70,7 +76,7 @@ const GROUPS: { title: string; pages: Page[] }[] = [
     title: "Test",
     pages: [
       { path: "/simulation", label: "Attack simulation", icon: Siren, element: <SimulationPage />, everyone: true },
-      { path: "/lab", label: "Adversarial lab", icon: Swords, element: <LabPage />, everyone: true },
+      { path: "/lab", label: "Testing lab", icon: Swords, element: <LabPage />, everyone: true },
       { path: "/evaluation", label: "Evaluation results", icon: FlaskConical, element: <EvaluationPage /> },
     ],
   },

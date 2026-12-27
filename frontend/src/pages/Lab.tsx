@@ -179,7 +179,7 @@ function ActionForm() {
 export function LabPage() {
   return (
     <>
-      <PageHeader title="Adversarial lab">
+      <PageHeader title="Adversarial testing lab">
         Attack the two halves of the defense one at a time: what the detectors notice, and what the
         authorization rules allow when the detectors notice nothing.
       </PageHeader>

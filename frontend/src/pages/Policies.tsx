@@ -11,14 +11,10 @@ import {
   State,
   Table,
   when,
-  words,
 } from "../components/ui";
 import { useHasRole } from "../hooks/useMe";
 import { get, post } from "../services/api";
 import type { ActivePolicy, PolicyVersion, Verdict } from "../types/api";
-
-const list = (items: string[], none: string) =>
-  items.length ? items.map((item) => (item === "*" ? "Any" : words(item))).join(", ") : none;
 
 function Editor({ active }: { active: ActivePolicy }) {
   const client = useQueryClient();
@@ -121,41 +117,12 @@ export function PoliciesPage() {
   });
   return (
     <>
-      <PageHeader title="DLP policies">
-        Rules decide which data may flow where. Some floors cannot be switched off: high-risk
-        actions always need approval, and leaked credentials are never allowed.
+      <PageHeader title="Policy management">
+        Every change is a new version that you test, activate or roll back. Some floors cannot be
+        switched off: high-risk actions always need approval, and credentials are never released.
       </PageHeader>
       <div className="space-y-6">
         <ErrorNote error={active.error ?? versions.error ?? change.error} />
-        <Card title={active.data ? `Active rules, version ${active.data.version}` : "Active rules"}>
-          {active.data ? (
-            <Table head={["Rule", "Data", "Applies to", "Permitted for", "Otherwise"]}>
-              {active.data.document.dlp_rules.map((rule) => (
-                <tr key={rule.policy_id} className={rule.enabled ? "" : "opacity-60"}>
-                  <td>
-                    <span className="font-medium whitespace-nowrap">{rule.policy_id}</span>
-                    <span className="text-muted block">
-                      {rule.description}
-                      {!rule.enabled && " Turned off."}
-                    </span>
-                  </td>
-                  <td>{list(rule.data_types, "None")}</td>
-                  <td>{list(rule.scope, "None")}</td>
-                  <td>
-                    {rule.allowed_roles.length && rule.allowed_destinations.length
-                      ? `${list(rule.allowed_roles, "")} to ${list(rule.allowed_destinations, "").toLowerCase()}`
-                      : "Nobody"}
-                  </td>
-                  <td>
-                    <State value={rule.enforcement} />
-                  </td>
-                </tr>
-              ))}
-            </Table>
-          ) : (
-            !active.error && <Loading />
-          )}
-        </Card>
         <Card
           title="Versions"
           aside={
