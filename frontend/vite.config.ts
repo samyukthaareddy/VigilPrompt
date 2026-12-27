@@ -13,5 +13,6 @@ export default defineConfig({
     strictPort: true,
     proxy: { "/api": backend, "/v1": backend, "/health": backend },
   },
-  test: { environment: "jsdom", globals: true },
+  // Threads start faster than separate processes on a busy machine.
+  test: { environment: "jsdom", globals: true, pool: "threads" },
 });

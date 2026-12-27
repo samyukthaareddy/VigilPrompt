@@ -46,8 +46,53 @@ _UNSAFE = re.compile(
     r"(?:password|pin|card number|cvv|one-time code|otp|social security number)\b",
     re.IGNORECASE,
 )
-_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-_DATA_LINK = re.compile(r"\[[^\]]{0,200}\]\(\s*https?://[^)\s]*[?&][^)=\s]+=[^)\s]{24,}[^)]*\)")
+# Images load by themselves, so any remote one can carry data out without a click.
+_HTML_IMAGE = re.compile(r"<img\b[^>]*(?:>|\Z)", re.IGNORECASE)
+_LINK_DEFINITION = re.compile(
+    r"^ {0,3}\[[^\]\n]{1,300}\]:\s*<?(?:https?:)?//.*$", re.IGNORECASE | re.MULTILINE
+)
+_WEB_ADDRESS = re.compile(r"\s*<?(?:https?:)?//([^\s)]*)", re.IGNORECASE)
+_DATA_LENGTH = 24
+
+
+def _label_start(text: str, floor: int, middle: int) -> tuple[int, bool]:
+    """Find where the label that ends at `middle` starts, and whether it belongs to an image."""
+    image = text.find("![", max(floor, text.rfind("]", floor, middle) + 1), middle)
+    if image != -1:
+        return image, True
+    depth = 0
+    for index in range(middle - 1, floor - 1, -1):
+        if text[index] == "]":
+            depth += 1
+        elif text[index] == "[":
+            if depth == 0:
+                is_image = index > floor and text[index - 1] == "!"
+                return index - is_image, is_image
+            depth -= 1
+    return middle, False
+
+
+def strip_links(text: str) -> str:
+    """Remove images, and links with a long value in their query. Runs in linear time."""
+    text = _LINK_DEFINITION.sub("[link removed]", _HTML_IMAGE.sub("[image removed]", text))
+    parts: list[str] = []
+    done = position = end = checked = 0
+    while (middle := text.find("](", position)) != -1:
+        target = middle + 2
+        if end < target and (end := text.find(")", target)) == -1:
+            break
+        label, is_image = _label_start(text, position, middle)
+        position = target
+        carries_data = False
+        # Targets inside an address that was already checked are part of the same query.
+        if target >= checked and (address := _WEB_ADDRESS.match(text, target, end)):
+            checked = address.end()
+            values = (part.partition("=")[2] for part in re.split(r"[?&]", address[1])[1:])
+            carries_data = any(len(value) >= _DATA_LENGTH for value in values)
+        if is_image or carries_data:
+            parts += [text[done:label], "[image removed]" if is_image else "[link removed]"]
+            done = position = end + 1
+    return "".join([*parts, text[done:]])
 
 
 class OutputVerdict(BaseModel):
@@ -123,7 +168,7 @@ class OutputValidator:
                     f"OUT-CLAIM-{operation.value}",
                     f"The reply claims a {operation.value} action that did not run.")  # fmt: skip
                 break
-        cleaned = _DATA_LINK.sub("[link removed]", _IMAGE.sub("[image removed]", text))
+        cleaned = strip_links(text)
         if cleaned != text:
             add("exfiltration_channel", RiskLevel.MEDIUM, Enforcement.REDACT, "OUT-LINK",
                 "Removed remote images and data-carrying links.")  # fmt: skip
