@@ -73,6 +73,17 @@ test("members see only the pages they may use", async () => {
   expect(screen.queryByRole("link", { name: "Audit logs" })).toBeNull();
 });
 
+test("the browser tab names the page, and no page after signing out", async () => {
+  session.set("k");
+  backend({ "/api/me": me("approver"), "/api/approvals": [], "/api/tools": [] });
+  open("/approvals");
+  await waitFor(() => expect(document.title).toBe("Approval queue · VigilPrompt"));
+  fireEvent.click(screen.getByRole("link", { name: "Tool authorization" }));
+  await waitFor(() => expect(document.title).toBe("Tool authorization · VigilPrompt"));
+  fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  await waitFor(() => expect(document.title).toBe("VigilPrompt"));
+});
+
 test("nobody is offered a decision on their own request", async () => {
   session.set("k");
   backend({ "/api/me": me("operator"), "/api/approvals": [approval] });
