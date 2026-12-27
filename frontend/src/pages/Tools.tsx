@@ -28,7 +28,7 @@ export function ToolsPage() {
   const { data, error } = useQuery({ queryKey: ["tools"], queryFn: () => get<Tool[]>("/api/tools") });
   return (
     <>
-      <PageHeader title="Tool calls">
+      <PageHeader title="Agent tool authorization">
         A model can only propose a call. Your role, your organization, the policy and the words of
         your request decide whether it runs. Built-in tools are simulated.
       </PageHeader>

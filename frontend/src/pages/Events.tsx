@@ -21,6 +21,17 @@ import type { SecurityEvent } from "../types/api";
 const PAGE = 25;
 const OPTIONS = {
   event_type: ["inspection", "authorization", "output", "redaction"],
+  source: [
+    "user_message",
+    "rag_document",
+    "web_page",
+    "uploaded_file",
+    "email",
+    "code_repository",
+    "database_record",
+    "tool_output",
+    "api_response",
+  ],
   risk: ["low", "medium", "high", "critical"],
   enforcement: ["allow", "redact", "require_approval", "require_review", "block", "deny"],
 };
@@ -100,14 +111,14 @@ export function EventList({ events }: { events: SecurityEvent[] }) {
 }
 
 export function EventsPage() {
-  const [filters, setFilters] = useState({ event_type: "", risk: "", enforcement: "" });
+  const [filters, setFilters] = useState({ event_type: "", source: "", risk: "", enforcement: "", request_id: "" });
   const [offset, setOffset] = useState(0);
-  const { data, error } = useEvents({ ...filters, limit: PAGE, offset }, 5_000);
+  const { data, error } = useEvents({ ...filters, limit: PAGE, offset });
   return (
     <>
-      <PageHeader title="Live security events">
-        New events appear within five seconds. Personal data and credentials are masked before an
-        event is stored.
+      <PageHeader title="Security event explorer">
+        Search every stored decision and mark the wrong ones. Personal data and credentials are
+        masked before an event is stored.
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-3">
         {(Object.keys(OPTIONS) as (keyof typeof OPTIONS)[]).map((name) => (
@@ -129,6 +140,16 @@ export function EventsPage() {
             ))}
           </select>
         ))}
+        <input
+          aria-label="Request ID"
+          placeholder="Request ID"
+          className="control w-72"
+          value={filters.request_id}
+          onChange={(event) => {
+            setFilters({ ...filters, request_id: event.target.value.trim() });
+            setOffset(0);
+          }}
+        />
       </div>
       <ErrorNote error={error} />
       {!data && !error && <Loading />}

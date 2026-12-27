@@ -10,7 +10,7 @@ export function ConfigurationPage() {
   });
   return (
     <>
-      <PageHeader title="Configuration">
+      <PageHeader title="System configuration">
         The settings this server runs with. They come from environment variables and cannot be
         changed here.
       </PageHeader>
@@ -25,7 +25,7 @@ export function ConfigurationPage() {
                 ["Environment", words(data.environment)],
                 ["Database", data.database],
                 ["Model provider", data.provider.name],
-                ["Model", data.provider.model || "Scripted demo model"],
+                ["Model", data.provider.name.startsWith("demo") ? "Scripted demo model" : data.provider.model],
                 ["Tokens can be reversed", data.reversible_tokens ? "Yes, by administrators" : "No"],
                 ["Signing secret", data.development_secret ? "Development default, change it" : "Set"],
               ]}

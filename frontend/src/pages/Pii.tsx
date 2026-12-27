@@ -22,7 +22,7 @@ export function PiiPage() {
   });
   return (
     <>
-      <PageHeader title="PII activity" action={<PeriodSelect value={hours} onChange={setHours} />}>
+      <PageHeader title="PII detection center" action={<PeriodSelect value={hours} onChange={setHours} />}>
         Counts come from stored events. Stored text is masked, so original values are not shown here.
       </PageHeader>
       <ErrorNote error={overview.error} />
