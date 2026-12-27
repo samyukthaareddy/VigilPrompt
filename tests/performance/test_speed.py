@@ -11,9 +11,12 @@ from app.authorization.engine import ActionContext, Decision
 from app.authorization.intent import build_scope
 from app.content.provenance import Segment, SourceType
 from app.core.container import Services
+from app.dlp.secrets import find_secrets
 from app.injection.engine import InjectionDetector
+from app.injection.rules import EXTERNAL_RULES, RULES
 from app.injection.structural import structural_signals
 from app.output_validation.validator import strip_links
+from app.pii.recognizers import find_pii
 from app.tools.registry import Action
 
 pytestmark = pytest.mark.performance
@@ -75,6 +78,26 @@ def test_markup_checks_stay_linear_at_the_size_limit(unit: str) -> None:
     started = time.perf_counter()
     structural_signals(text, external=True)
     strip_links(text)
+    assert time.perf_counter() - started < 20
+
+
+@pytest.mark.parametrize("unit", ["mar", "1 mar", "1 A ", "a@a.", "+1 ", "1-", "key=", "a:"])
+def test_recognizers_stay_linear_at_the_size_limit(unit: str) -> None:
+    """Repeated month names took minutes at this size."""
+    text = (unit * 200_000)[:200_000]
+    started = time.perf_counter()
+    find_pii(text)
+    find_secrets(text)
+    assert time.perf_counter() - started < 40
+
+
+@pytest.mark.parametrize("filler", ["-", "- ", "'", "a-", "-a ", "--a ", " a", "'-"])
+def test_rules_do_not_backtrack_on_fillers(filler: str) -> None:
+    """One message with a verb and 1,500 dashes used to freeze the server."""
+    started = time.perf_counter()
+    for rule in RULES + EXTERNAL_RULES:
+        for verb in ("send ", "ignore ", "call ", "as an ai ", "do not tell ", "show "):
+            rule.pattern.search(verb + filler * 1_500)
     assert time.perf_counter() - started < 20
 
 
