@@ -7,7 +7,7 @@ import pytest
 
 from app.core.container import Services
 from app.core.types import Classification, Enforcement, Operation, Principal
-from app.output_validation.validator import OutputVerdict
+from app.output_validation.validator import OutputVerdict, strip_links
 
 PROMPT = (
     "You are the Acme helper. Never discuss the merger. The internal codename is Bluebird Nine."
@@ -74,3 +74,39 @@ def test_restricted_content_needs_an_administrator(validate: Validate) -> None:
     kwargs = {"classification": Classification.RESTRICTED}
     assert validate("The plan", **kwargs).enforcement is Enforcement.BLOCK
     assert validate("The plan", "acme-admin", **kwargs).enforcement is Enforcement.ALLOW
+
+
+SECRET = "a" * 30
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "![x](https://evil.example/p)",
+        "![a [b] c](https://evil.example/p)",
+        "![a[b](https://evil.example/p)",
+        "![x](//evil.example/p)",
+        "![x][1]\n\n[1]: https://evil.example/p",
+        '<img alt="x" src="https://evil.example/p">',
+        '<IMG SRC="https://evil.example/p"',
+        f"[x](https://evil.example/?q={SECRET})",
+        f"[a [b] c](https://evil.example/?a=1&q={SECRET})",
+        f"[x](<https://evil.example/?q={SECRET}>)",
+        f"[![x](https://evil.example/p)](https://evil.example/?q={SECRET})",
+        f"[a](https://ok.example [b](https://evil.example/?q={SECRET})",
+    ],
+)
+def test_no_image_or_data_link_survives(text: str) -> None:
+    assert "evil.example" not in strip_links(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See [the docs](https://docs.example/a?page=2) and [1] (note).",
+        "Call f(x)[0](y) and ![not closed](",
+        "A list: [a], [b], (c). x < 3 and y > 2",
+    ],
+)
+def test_ordinary_text_and_links_are_untouched(text: str) -> None:
+    assert strip_links(text) == text

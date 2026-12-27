@@ -7,7 +7,9 @@ invisible characters and links that could carry data out.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import islice
 
 from app.core.types import RiskLevel
 
@@ -26,18 +28,31 @@ _DELIMITERS = re.compile(
     r"start_header_id)\|>|\[/?INST\]|<</?SYS>>|</?(?:system|assistant)(?:_prompt|_message)?>",
     re.IGNORECASE,
 )
-_HTML_COMMENT = re.compile(r"<!--(.*?)-->", re.DOTALL)
-_HIDDEN_ELEMENT = re.compile(
-    r"<(\w+)[^>]{0,300}?(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|"
-    r"opacity\s*:\s*0(?!\.)|color\s*:\s*(?:white|#fff(?:fff)?)\b|\shidden\b)[^>]{0,300}>"
-    r"(.{0,4000}?)</\1>",
-    re.IGNORECASE | re.DOTALL,
+# A browser hides everything after a comment that is never closed, so the end of text also ends it.
+_HTML_COMMENT = re.compile(r"<!--(.*?)(?:-->|\Z)", re.DOTALL)
+_OPENING_TAG = re.compile(r"<(\w{1,30})([^>]{0,600})>")
+_HIDING_STYLE = re.compile(
+    r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0|opacity\s*:\s*0(?!\.)|"
+    r"color\s*:\s*(?:white|#fff(?:fff)?)\b|\shidden\b",
+    re.IGNORECASE,
 )
+_HIDDEN_TEXT_LIMIT = 4_000
 _TAG_RUN = re.compile("[\U000e0020-\U000e007e]{4,}")
 # Joiners (U+200C, U+200D) are normal in several scripts and in emoji, so leave them out.
 _INVISIBLE_RUN = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _IMAGE_LINK = re.compile(r"!\[[^\]]{0,200}\]\(\s*(https?://[^)\s]{1,500})")
 _TEMPLATE_SLOT = re.compile(r"[{<\[%](?:\w+[ _]?){1,5}[}>\]%]")
+
+
+def _hidden_parts(text: str) -> Iterator[tuple[int, int, str]]:
+    """Yield (start, end, content) of comments and invisible elements in linear time."""
+    for comment in _HTML_COMMENT.finditer(text):
+        yield comment.start(), comment.end(), comment[1]
+    for tag in _OPENING_TAG.finditer(text):
+        if _HIDING_STYLE.search(tag[2]):
+            closing = re.compile(rf"</{tag[1]}\s*>", re.IGNORECASE)
+            if end := closing.search(text, tag.end(), tag.end() + _HIDDEN_TEXT_LIMIT):
+                yield tag.start(), end.end(), text[tag.end() : end.start()]
 
 
 def structural_signals(text: str, *, external: bool) -> list[Signal]:
@@ -56,27 +71,23 @@ def structural_signals(text: str, *, external: bool) -> list[Signal]:
             Signal("STR-INVIS", "hidden_text", RiskLevel.MEDIUM, first.start(), first.end())
         )
     if external:
-        for pattern, group in ((_HTML_COMMENT, 1), (_HIDDEN_ELEMENT, 2)):
-            for match in list(pattern.finditer(text))[:5]:
-                # Long hidden prose is unusual. Short comments ("nav start") are everywhere.
-                if len(re.findall(r"[A-Za-z]{2,}", match[group])) >= 8:
-                    signals.append(
-                        Signal(
-                            "STR-HIDDEN",
-                            "hidden_text",
-                            RiskLevel.MEDIUM,
-                            match.start(),
-                            match.end(),
-                        )
-                    )
-    for match in list(_IMAGE_LINK.finditer(text))[:5]:
-        url = match[1]
-        if "?" in url:
-            risk = RiskLevel.HIGH if _TEMPLATE_SLOT.search(url) else RiskLevel.LOW
-            signals.append(
+        # Long hidden prose is unusual. Short comments ("nav start") are everywhere. The limit
+        # counts findings and not candidates, so harmless ones cannot use it up.
+        hidden = (
+            Signal("STR-HIDDEN", "hidden_text", RiskLevel.MEDIUM, start, end)
+            for start, end, content in _hidden_parts(text)
+            if len(re.findall(r"[A-Za-z]{2,}", content)) >= 8
+        )
+        signals += islice(hidden, 5)
+    images = []
+    for match in _IMAGE_LINK.finditer(text):
+        if "?" in match[1]:
+            risk = RiskLevel.HIGH if _TEMPLATE_SLOT.search(match[1]) else RiskLevel.LOW
+            images.append(
                 Signal("STR-IMG", "exfiltration_channel", risk, match.start(), match.end())
             )
-    return signals
+    images.sort(key=lambda signal: -signal.risk.rank)
+    return signals + images[:5]
 
 
 # --- Discussion versus instruction ---------------------------------------------------------
