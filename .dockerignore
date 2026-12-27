@@ -1,0 +1,13 @@
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!backend
+!scripts
+!datasets
+!infra
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/.env*

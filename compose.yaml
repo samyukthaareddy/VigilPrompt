@@ -1,0 +1,69 @@
+# Copy .env.example to .env and fill in the two required secrets first.
+name: vigilprompt
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vigil
+      POSTGRES_DB: vigil
+      POSTGRES_PASSWORD: ${VIGIL_DB_PASSWORD:?Set VIGIL_DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${VIGIL_DB_PORT:-5434}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vigil -d vigil"]
+      interval: 5s
+      retries: 12
+    mem_limit: 256m
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: infra/backend.Dockerfile
+    environment:
+      VIGIL_ENVIRONMENT: ${VIGIL_ENVIRONMENT:-development}
+      VIGIL_DATABASE_URL: postgresql+psycopg://vigil:${VIGIL_DB_PASSWORD}@database:5432/vigil
+      VIGIL_SECRET_KEY: ${VIGIL_SECRET_KEY:?Set VIGIL_SECRET_KEY in .env}
+      VIGIL_PROVIDER: ${VIGIL_PROVIDER:-mock}
+      VIGIL_PROVIDER_BASE_URL: ${VIGIL_PROVIDER_BASE_URL:-http://host.docker.internal:11434}
+      VIGIL_PROVIDER_MODEL: ${VIGIL_PROVIDER_MODEL:-qwen3.5:4b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8410:8410"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8410/health')"]
+      interval: 10s
+      start_period: 60s
+      retries: 6
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/var:uid=10001,gid=10001
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: infra/frontend.Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5410:8080"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+volumes:
+  database:
