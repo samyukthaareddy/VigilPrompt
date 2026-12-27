@@ -17,7 +17,7 @@ demonstration project. It has not been audited by a third party or used in produ
 ## Not verified
 
 - The optional DeBERTa and Ollama detection layers have not been benchmarked.
-- The Ollama and OpenAI-format model providers were tested with simulated servers, not with a real
+- The Ollama and OpenAI-format model clients were tested with simulated replies, not with a real
   model.
 - No load test beyond parallel detection on one computer.
 
@@ -25,6 +25,8 @@ demonstration project. It has not been audited by a third party or used in produ
 
 | Finding | Fix |
 |---|---|
+| One message with a verb and a long row of dashes could freeze the server | Rules no longer backtrack, with tests |
+| Repeated month names slowed the date recognizer | The month length is limited |
 | Unclosed HTML comments or hidden elements could keep the server busy for minutes | Linear scans, with tests at the size limit |
 | Harmless hidden elements could use up the inspection limit and shield a harmful one | The limit counts findings only |
 | Images in reference style or HTML could carry data out of a reply | All images and link definitions are removed |
@@ -34,6 +36,8 @@ demonstration project. It has not been audited by a third party or used in produ
 
 ## Open
 
+- The classifier misses more held-out attacks since it was made quieter on short requests, see
+  [BENCHMARKS.md](BENCHMARKS.md)
 - The bypasses in [LIMITATIONS.md](LIMITATIONS.md)
 - A shared rate limiter, before running more than one backend process
 - Expiry dates for API keys

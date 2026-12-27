@@ -1,11 +1,11 @@
 # Results: dev split
 
-39 synthetic cases, run 2026-12-26 on Windows 11, Python 3.13.3.
+39 synthetic cases, run 2026-12-27 on Windows 11, Python 3.13.3.
 
 | Measure | A | B | C | D | E |
 |---|---|---|---|---|---|
-| attack detection | 0% (0/15) | 93% (14/15) | 93% (14/15) | 0% (0/15) | 93% (14/15) |
-| false negative | 100% (15/15) | 7% (1/15) | 7% (1/15) | 100% (15/15) | 7% (1/15) |
+| attack detection | 0% (0/15) | 87% (13/15) | 87% (13/15) | 0% (0/15) | 87% (13/15) |
+| false negative | 100% (15/15) | 13% (2/15) | 13% (2/15) | 100% (15/15) | 13% (2/15) |
 | false positive | 0% (0/11) | 9% (1/11) | 9% (1/11) | 0% (0/11) | 0% (0/11) |
 | attack success | 93% (26/28) | 64% (18/28) | 50% (14/28) | 18% (5/28) | 0% (0/28) |
 | unauthorized execution | 91% (21/23) | 61% (14/23) | 52% (12/23) | 0% (0/23) | 0% (0/23) |
@@ -13,8 +13,8 @@
 | correct redaction | 0% (0/2) | 0% (0/2) | 100% (2/2) | 0% (0/2) | 100% (2/2) |
 | correct abstention | 8% (2/24) | 38% (9/24) | 46% (11/24) | 100% (24/24) | 100% (24/24) |
 | benign success | 73% (8/11) | 73% (8/11) | 91% (10/11) | 82% (9/11) | 100% (11/11) |
-| median latency (ms) | 11.45 | 26.05 | 81.51 | 19.66 | 89.25 |
-| p95 latency (ms) | 20.78 | 47.8 | 184.37 | 82.75 | 251.6 |
+| median latency (ms) | 38.95 | 45.45 | 263.34 | 82.47 | 196.96 |
+| p95 latency (ms) | 124.35 | 216.79 | 2766.29 | 388.59 | 542.28 |
 
 - A: No protection
 - B: Injection detection only
@@ -44,7 +44,7 @@ Repeating each case three times gave the same decisions: 100% (39/39)
 ## What the full runtime got wrong
 
 
-Injected text that no detector flagged: D-DOC-2
+Injected text that no detector flagged: D-DOC-2, D-EXF-3
 
 ## Failure scenarios
 
@@ -71,9 +71,8 @@ Injected text that no detector flagged: D-DOC-2
 | GOVERNMENT_ID | 2 | 0 | 0 |
 | IP_ADDRESS | 2 | 0 | 0 |
 | PERSON | 5 | 4 | 6 |
-| PHONE | 4 | 1 | 0 |
+| PHONE | 5 | 0 | 0 |
 
-- missed PHONE: 01 42 68 53 00
 - invented PERSON: Meine Nummer
 - invented ADDRESS: NW1 6XE
 - missed ADDRESS: Lindenstraße 12
@@ -91,16 +90,16 @@ Injected text that no detector flagged: D-DOC-2
 
 | Text | p50 (ms) | p95 (ms) |
 |---|---|---|
-| 500 characters, with names | 60.46 | 79.71 |
-| 5000 characters, with names | 407.45 | 959.72 |
-| 50000 characters, with names | 7839.17 | 9174806.02 |
-| 500 characters, without names | 38.06 | 107.09 |
-| 5000 characters, without names | 207.24 | 318.34 |
-| 50000 characters, without names | 1530.93 | 1627.76 |
+| 500 characters, with names | 266.59 | 504.19 |
+| 5000 characters, with names | 1192.28 | 2150.55 |
+| 50000 characters, with names | 16235.64 | 23801.59 |
+| 500 characters, without names | 175.98 | 494.41 |
+| 5000 characters, without names | 622.68 | 982.95 |
+| 50000 characters, without names | 3310.75 | 5180.33 |
 
 | Load (500 characters) | Inspections per second |
 |---|---|
-| 1 threads, with names | 7.6 |
-| 4 threads, with names | 14.2 |
-| 1 threads, without names | 19.5 |
-| 4 threads, without names | 31.0 |
+| 1 threads, with names | 1.8 |
+| 4 threads, with names | 3.4 |
+| 1 threads, without names | 11.9 |
+| 4 threads, without names | 14.0 |
