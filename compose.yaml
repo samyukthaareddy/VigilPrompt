@@ -30,6 +30,10 @@ services:
       VIGIL_PROVIDER: ${VIGIL_PROVIDER:-mock}
       VIGIL_PROVIDER_BASE_URL: ${VIGIL_PROVIDER_BASE_URL:-http://host.docker.internal:11434}
       VIGIL_PROVIDER_MODEL: ${VIGIL_PROVIDER_MODEL:-qwen3.5:4b}
+      # Empty means not set for these two.
+      VIGIL_PROVIDER_API_KEY: ${VIGIL_PROVIDER_API_KEY:-}
+      VIGIL_VAULT_KEY: ${VIGIL_VAULT_KEY:-}
+      VIGIL_NER_ENABLED: ${VIGIL_NER_ENABLED:-true}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

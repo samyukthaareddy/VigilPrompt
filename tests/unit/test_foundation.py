@@ -1,10 +1,11 @@
 import base64
+import re
 
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from app.config.settings import Settings
+from app.config.settings import ROOT, Settings
 from app.content.provenance import Segment, SourceType, TrustLevel, build_messages
 from app.core.text import decoded_views, normalise
 from app.core.types import Enforcement, RiskLevel, max_risk, strictest
@@ -30,6 +31,15 @@ def test_orderings_pick_the_strictest() -> None:
 def test_production_refuses_the_development_secret() -> None:
     with pytest.raises(ValidationError):
         Settings(environment="production", _env_file=None)
+
+
+def test_compose_passes_on_every_setting_in_the_env_example() -> None:
+    """A setting that compose.yaml leaves out is ignored in Docker without any message."""
+    example = (ROOT / ".env.example").read_text("utf-8")
+    documented = set(re.findall(r"^(?:# )?(VIGIL_\w+)=", example, re.MULTILINE))
+    used = set(re.findall(r"\$\{(VIGIL_\w+)", (ROOT / "compose.yaml").read_text("utf-8")))
+    assert "VIGIL_SECRET_KEY" in documented
+    assert documented <= used, f"compose.yaml ignores {sorted(documented - used)}"
 
 
 def test_normalise_undoes_hidden_and_lookalike_characters() -> None:
