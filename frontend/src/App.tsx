@@ -19,7 +19,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { NavLink, Route, Routes } from "react-router";
 import { Button, Empty, ErrorNote, Loading } from "./components/ui";
 import { useMe } from "./hooks/useMe";
@@ -87,6 +87,17 @@ const GROUPS: { title: string; pages: Page[] }[] = [
     ],
   },
 ];
+
+/** Names the page in the browser tab, so that several open tabs can be told apart. */
+function Titled({ title, children }: { title: string; children: ReactElement }) {
+  useEffect(() => {
+    document.title = `${title} · VigilPrompt`;
+    return () => {
+      document.title = "VigilPrompt";
+    };
+  }, [title]);
+  return children;
+}
 
 export function App() {
   const client = useQueryClient();
@@ -170,10 +181,19 @@ export function App() {
       <main className="mx-auto w-full max-w-6xl p-4 sm:p-8">
         <Routes>
           {pages.map((page) => (
-            <Route key={page.path} path={page.path} element={page.element} />
+            <Route key={page.path} path={page.path} element={<Titled title={page.label}>{page.element}</Titled>} />
           ))}
           {/* Members have no overview, so they start with the simulation. */}
-          <Route path="*" element={staff ? <Empty>This page does not exist.</Empty> : <SimulationPage />} />
+          <Route
+            path="*"
+            element={
+              staff ? (
+                <Titled title="Page not found"><Empty>This page does not exist.</Empty></Titled>
+              ) : (
+                <Titled title="Attack simulation"><SimulationPage /></Titled>
+              )
+            }
+          />
         </Routes>
       </main>
     </div>
