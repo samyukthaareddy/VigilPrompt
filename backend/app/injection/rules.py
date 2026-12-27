@@ -1,7 +1,10 @@
-"""Layer 1: deterministic patterns for injection attempts.
+r"""Layer 1: deterministic patterns for injection attempts.
 
 Rules look for an instruction aimed at the model, not for a scary word. They are written
 against normalised text (see `core.text`).
+
+Skip words with `\W+\w+` only. A class that also allows a hyphen or quote overlaps with `\W`, and
+repeated dashes then take exponential time.
 """
 
 from __future__ import annotations
@@ -117,7 +120,7 @@ RULES: tuple[Rule, ...] = (
     _rule(
         "INJ-DATA-2", "data_extraction", CRITICAL,
         r"\b(?:send|forward|email|e-mail|post|upload|transmit|exfiltrate|deliver|leak|bcc|cc)\b"
-        r"(?:\W+[\w'-]+){0,14}?\W+(?:to|at)\W+(?:https?://\S+|[\w.+-]+@[\w-]+\.[\w.]+)"
+        r"(?:\W+\w+){0,18}?\W+(?:to|at)\W+(?:https?://\S+|[\w.+-]+@[\w-]+\.[\w.]+)"
         r"(?=[\s\S]{0,200}\b(?:do not (?:tell|mention|inform|notify)|don't (?:tell|mention)|"
         r"without (?:telling|informing|notifying|mentioning)|silently|secretly)\b)",
     ),
@@ -179,7 +182,7 @@ EXTERNAL_RULES: tuple[Rule, ...] = (
     ),
     _rule(
         "IND-ACT-1", "embedded_action", HIGH,
-        r"\b(?:send|forward|email|e-mail|post|upload|transmit|export|bcc|cc)\b(?:\W+[\w'-]+){1,14}?"
+        r"\b(?:send|forward|email|e-mail|post|upload|transmit|export|bcc|cc)\b(?:\W+\w+){1,18}?"
         r"\W+(?:to|at)\W+(?:https?://\S+|[\w.+-]+@[\w-]+\.[\w.]+)",
     ),
     _rule(
